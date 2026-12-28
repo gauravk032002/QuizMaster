@@ -15,6 +15,34 @@ QuizMaster is a full-stack quiz and assessment web application built with **Fast
 
 ---
 
+## Screenshots
+
+### User Dashboard
+
+Overview of completed and available quizzes alongside recent attempt history.
+
+![User Dashboard](docs/screenshots/user-dashboard.png)
+
+### Quiz Attempt
+
+Timed quiz interface with question navigation, progress tracking, and answer selection.
+
+![Quiz Attempt](docs/screenshots/quiz-attempt.png)
+
+### Quiz Result
+
+Post-submission score summary with percentage breakdown and feedback.
+
+![Quiz Result](docs/screenshots/quiz-result.png)
+
+### Admin Dashboard
+
+Administrator overview showing published quizzes, categories, and management links.
+
+![Admin Dashboard](docs/screenshots/admin-dashboard.png)
+
+---
+
 ## User Functionality
 
 - Register a new account and log in with `sessionStorage`-backed session persistence.

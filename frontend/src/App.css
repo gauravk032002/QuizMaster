@@ -282,17 +282,18 @@
 .admin-stat-card small { color: var(--muted); font-size: 0.75rem; }
 .admin-overview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .admin-list-card { min-width: 0; padding: 24px; }
-.admin-item-list { display: grid; gap: 7px; }
-.admin-item { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 11px 6px; border-bottom: 1px solid var(--line); }
+.admin-item-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; min-width: 0; }
+.admin-item { display: flex; align-items: flex-start; gap: 12px; min-width: 0; padding: 11px 6px; border-bottom: 1px solid var(--line); }
 .admin-item:last-child { border-bottom: 0; }
+.admin-item > div { flex: 1; min-width: 0; }
 .admin-item-mark, .admin-category-mark { display: grid; flex: 0 0 32px; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: var(--purple); background: var(--lavender); }
 .admin-category-mark { color: #59637c; background: var(--lavender-soft); font-weight: 800; }
-.admin-item strong, .admin-item small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.admin-item strong { color: var(--navy); font-size: 0.83rem; }
-.admin-item small { margin-top: 4px; color: var(--muted); font-size: 0.72rem; }
-.manage-categories-page { padding: 0; }
-.category-management-grid { display: grid; grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr); gap: 18px; }
-.category-form-card, .category-list-card { min-width: 0; padding: 24px; }
+.admin-item strong, .admin-item small { display: block; overflow-wrap: anywhere; word-break: break-word; }
+.admin-item strong { color: var(--navy); font-size: 0.83rem; line-height: 1.4; }
+.admin-item small { margin-top: 4px; color: var(--muted); font-size: 0.72rem; line-height: 1.5; white-space: normal; }
+.manage-categories-page { width: 100%; max-width: 100%; min-width: 0; padding: 0; }
+.category-management-grid { display: grid; grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr); gap: 18px; width: 100%; max-width: 100%; min-width: 0; }
+.category-form-card, .category-list-card { width: 100%; max-width: 100%; min-width: 0; padding: 24px; box-sizing: border-box; }
 .category-form-card h2, .category-list-card h2 { margin: 0 0 20px; color: var(--navy); font-size: 1.25rem; }
 .category-form { display: grid; gap: 18px; }
 .category-form textarea { width: 100%; padding: 12px 13px; border: 1px solid #d9dce7; border-radius: 10px; color: var(--navy); background: #fff; font-size: 0.86rem; resize: vertical; transition: border-color 160ms ease, box-shadow 160ms ease; }
@@ -300,12 +301,26 @@
 .category-form textarea:disabled { cursor: wait; opacity: 0.65; }
 .optional-label { color: var(--muted); font-size: 0.7rem; font-weight: 500; }
 .category-count { display: grid; place-items: center; min-width: 32px; height: 32px; border-radius: 9px; color: var(--purple); background: var(--lavender); font-size: 0.8rem; font-weight: 800; }
-.managed-category-list { display: grid; gap: 5px; }
-.managed-category { display: flex; align-items: center; gap: 12px; padding: 12px 6px; border-bottom: 1px solid var(--line); }
+.category-list-status { margin-bottom: 16px; }
+.managed-category-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; width: 100%; max-width: 100%; min-width: 0; }
+.managed-category { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 100%; min-width: 0; padding: 14px 6px; border-bottom: 1px solid var(--line); box-sizing: border-box; }
 .managed-category:last-child { border-bottom: 0; }
-.managed-category strong, .managed-category small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.managed-category strong { color: var(--navy); font-size: 0.84rem; }
-.managed-category small { max-width: 340px; margin-top: 4px; color: var(--muted); font-size: 0.73rem; }
+.managed-category-header { display: flex; align-items: flex-start; gap: 12px; width: 100%; max-width: 100%; min-width: 0; }
+.managed-category-content { flex: 1; width: 100%; max-width: 100%; min-width: 0; }
+.managed-category strong, .managed-category small { display: block; width: 100%; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+.managed-category strong { color: var(--navy); font-size: 0.85rem; line-height: 1.4; }
+.managed-category small { margin-top: 4px; color: var(--muted); font-size: 0.75rem; line-height: 1.5; white-space: normal; }
+.managed-category-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; max-width: 100%; min-width: 0; padding-left: 44px; box-sizing: border-box; }
+.managed-category-actions .button { min-height: 35px; padding: 0 13px; font-size: 0.75rem; }
+.modal-backdrop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(25, 31, 52, 0.45); backdrop-filter: blur(2px); }
+.modal-dialog { width: min(480px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; padding: 24px; }
+.modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.modal-header h2 { margin: 0; color: var(--navy); font-size: 1.25rem; }
+.modal-close { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 9px; color: var(--muted); background: #fff; cursor: pointer; font-size: 1.2rem; line-height: 1; }
+.modal-close:hover { color: var(--navy); border-color: #b9a8e8; background: var(--lavender-soft); }
+.modal-body-text { margin: 0 0 18px; color: var(--muted); font-size: 0.88rem; line-height: 1.6; overflow-wrap: anywhere; }
+.modal-body-text strong { color: var(--navy); }
+.modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 .manage-quizzes-page { padding: 0; }
 .quiz-management-grid { display: grid; grid-template-columns: minmax(290px, 0.85fr) minmax(0, 1.15fr); gap: 18px; }
 .quiz-form-card, .quiz-admin-list-card { min-width: 0; padding: 24px; }
@@ -413,6 +428,7 @@
   .admin-stat-grid { grid-template-columns: 1fr; }
   .admin-list-card { padding: 18px; }
   .category-form-card, .category-list-card { padding: 18px; }
+  .managed-category-actions { padding-left: 0; justify-content: flex-start; }
   .quiz-form-card, .quiz-admin-list-card { padding: 18px; }
   .quiz-form-row { grid-template-columns: 1fr; }
   .question-form-card, .question-list-card { padding: 18px; }

@@ -11,7 +11,7 @@ QuizMaster is a full-stack quiz and assessment web application built with **Fast
 - **Post-Submission Answer Review**: Score summary, encouraging score-based feedback, and a one-question-at-a-time answer review showing selected answers, correct answers, correctness status, points, and optional explanations.
 - **Pre-Submission Answer Protection**: Public quiz endpoints omit correct answers and explanations; in-progress attempts cannot access results or review details.
 - **Admin Management Workspace**: Create categories, manage draft/published quizzes, and author questions with multiple options and explanations.
-- **Automated Backend Test Suite**: 40 pytest tests covering authentication, authorization, input validation, scoring, attempt timing, CORS, database initialization, and ownership security.
+- **Automated Backend Test Suite**: 45 pytest tests covering authentication, authorization, input validation, scoring, attempt timing, CORS, database initialization, and ownership security.
 
 ---
 
@@ -55,7 +55,7 @@ Administrator overview showing published quizzes, categories, and management lin
 ## Admin Functionality
 
 - View an admin overview dashboard of published quizzes and categories.
-- Create and list quiz categories.
+- Create, list, edit, and delete quiz categories (categories with associated quizzes cannot be deleted).
 - Create, edit, publish, unpublish, and delete quizzes (quizzes with existing attempts cannot be deleted).
 - Add, edit, and delete questions and answer options (with 2+ options and optional explanations up to 2,000 characters).
 - Add or update question explanations on unpublished quizzes even after attempts exist, while structural question/option changes remain locked to protect historical scores.
@@ -260,6 +260,8 @@ cd backend
 | **Users** | `GET /users/me/attempts` | Authenticated | Paginated attempt history for the current user |
 | **Categories** | `GET /categories`, `GET /categories/{category_id}` | Public | List or view categories |
 | **Categories** | `POST /categories` | Admin | Create a new category |
+| **Categories** | `PUT /categories/{category_id}` | Admin | Update a category's name and description |
+| **Categories** | `DELETE /categories/{category_id}` | Admin | Delete an unused category (returns `409 Conflict` if quizzes are associated) |
 | **Quizzes** | `GET /quizzes`, `GET /quizzes/{quiz_id}` | Public | List or view published quizzes |
 | **Quizzes** | `GET /quizzes/{quiz_id}/questions` | Public | Fetch ordered questions/options without answers |
 | **Quizzes** | `GET /quizzes/admin` | Admin | List all quizzes including drafts |
@@ -285,7 +287,7 @@ cd backend
 .\venv\Scripts\python.exe -m pytest -v
 ```
 
-*(40 backend tests passed during pre-release verification.)*
+*(45 backend tests passed during pre-release verification.)*
 
 ### Frontend Checks (ESLint & Production Build)
 
@@ -312,7 +314,6 @@ npm run build
 
 - **Local Development Database**: Configured with SQLite (`backend/quizmaster.db`) for local development rather than production deployment.
 - **Manual Admin Promotion**: Fresh installations require registering a user and promoting `role = 'admin'` in SQLite as described above.
-- **Create-Only Categories**: Categories can be created and listed, but category editing and deletion endpoints are not implemented.
 - **Frontend Automated Tests**: Quality checks on the frontend currently consist of ESLint and the Vite production build rather than automated UI/E2E tests.
 
 ---
@@ -321,5 +322,4 @@ npm run build
 
 - Student performance analytics dashboard (overall accuracy, score trends over time, strongest/weakest categories).
 - Automated frontend component and end-to-end tests.
-- Category editing and deletion support for administrators.
 - CLI seed/admin-creation command for streamlined initial setup.

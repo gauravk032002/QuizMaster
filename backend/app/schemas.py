@@ -20,6 +20,18 @@ class CategoryCreate(BaseModel):
             raise ValueError("Category name cannot be blank.")
         return value
 
+    @field_validator("description")
+    @classmethod
+    def normalize_description(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        stripped = value.strip()
+        return stripped or None
+
+
+class CategoryUpdate(CategoryCreate):
+    pass
+
 
 class CategoryResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)

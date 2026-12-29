@@ -462,3 +462,133 @@ def test_normal_user_cannot_perform_admin_management_operations(test_client: Tes
         headers=user_headers,
     ).status_code == 403
     assert test_client.delete(f"/questions/{question_id}", headers=user_headers).status_code == 403
+    assert test_client.put(f"/categories/{category_id}", json={"name": "Nope"}, headers=user_headers).status_code == 403
+    assert test_client.delete(f"/categories/{category_id}", headers=user_headers).status_code == 403
+
+
+def test_admin_can_update_category(test_client: TestClient):
+    headers = _admin_headers(test_client)
+    created = test_client.post(
+        "/categories",
+        json={"name": "History", "description": "Old description"},
+        headers=headers,
+    )
+    assert created.status_code == 201
+    category_id = created.json()["id"]
+
+    updated = test_client.put(
+        f"/categories/{category_id}",
+        json={"name": "World History", "description": "Ancient and modern eras"},
+        headers=headers,
+    )
+    assert updated.status_code == 200
+    assert updated.json()["id"] == category_id
+    assert updated.json()["name"] == "World History"
+    assert updated.json()["description"] == "Ancient and modern eras"
+
+    # Updating description while keeping the same name succeeds.
+    same_name = test_client.put(
+        f"/categories/{category_id}",
+        json={"name": "World History", "description": "   "},
+        headers=headers,
+    )
+    assert same_name.status_code == 200
+    assert same_name.json()["description"] is None
+
+
+def test_update_category_rejects_duplicate_name_missing_category_and_blank_name(
+    test_client: TestClient,
+):
+    headers = _admin_headers(test_client)
+    first = test_client.post(
+        "/categories",
+        json={"name": "Physics"},
+        headers=headers,
+    ).json()
+    second = test_client.post(
+        "/categories",
+        json={"name": "Chemistry"},
+        headers=headers,
+    ).json()
+
+    duplicate = test_client.put(
+        f"/categories/{second['id']}",
+        json={"name": "Physics", "description": "Duplicate"},
+        headers=headers,
+    )
+    assert duplicate.status_code == 409
+
+    missing = test_client.put(
+        "/categories/99999",
+        json={"name": "Astronomy", "description": "Space"},
+        headers=headers,
+    )
+    assert missing.status_code == 404
+
+    blank = test_client.put(
+        f"/categories/{first['id']}",
+        json={"name": "   ", "description": "Blank"},
+        headers=headers,
+    )
+    assert blank.status_code == 422
+
+
+def test_admin_can_delete_unused_category(test_client: TestClient):
+    headers = _admin_headers(test_client)
+    created = test_client.post(
+        "/categories",
+        json={"name": "Temporary", "description": "Unused category"},
+        headers=headers,
+    )
+    assert created.status_code == 201
+    category_id = created.json()["id"]
+
+    deleted = test_client.delete(f"/categories/{category_id}", headers=headers)
+    assert deleted.status_code == 204
+
+    fetched = test_client.get(f"/categories/{category_id}")
+    assert fetched.status_code == 404
+
+    missing = test_client.delete(f"/categories/{category_id}", headers=headers)
+    assert missing.status_code == 404
+
+
+def test_delete_category_with_associated_quizzes_is_rejected(test_client: TestClient):
+    headers = _admin_headers(test_client)
+    category_id = test_client.post(
+        "/categories",
+        json={"name": "Mathematics"},
+        headers=headers,
+    ).json()["id"]
+    quiz_id = test_client.post(
+        "/quizzes",
+        json={"category_id": category_id, "title": "Algebra", "difficulty": "easy"},
+        headers=headers,
+    ).json()["id"]
+
+    deleted = test_client.delete(f"/categories/{category_id}", headers=headers)
+    assert deleted.status_code == 409
+    assert "associated quizzes" in deleted.json()["detail"].lower()
+
+    # Category and quiz remain intact.
+    assert test_client.get(f"/categories/{category_id}").status_code == 200
+    admin_quizzes = test_client.get("/quizzes/admin", headers=headers).json()
+    assert any(q["id"] == quiz_id for q in admin_quizzes)
+
+
+def test_unauthenticated_category_update_and_delete_are_rejected(test_client: TestClient):
+    headers = _admin_headers(test_client)
+    category_id = test_client.post(
+        "/categories",
+        json={"name": "Protected"},
+        headers=headers,
+    ).json()["id"]
+
+    assert (
+        test_client.put(
+            f"/categories/{category_id}",
+            json={"name": "Changed"},
+        ).status_code
+        == 401
+    )
+    assert test_client.delete(f"/categories/{category_id}").status_code == 401
